@@ -1,98 +1,66 @@
-const socket = io();
-const $ = id => document.getElementById(id);
-let gender = "unknown";
-let matched = false;
-let inLobby = false;
-let preference = "any";
+export default function Home() {
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(135deg, #e0f2fe, #bae6fd, #f0f9ff)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: "20px",
+      fontFamily: "Arial, sans-serif",
+      textAlign: "center"
+    }}>
+      <div style={{
+        background: "white",
+        padding: "35px 25px",
+        borderRadius: "22px",
+        maxWidth: "450px",
+        width: "100%",
+        boxShadow: "0 10px 35px rgba(0,0,0,0.12)"
+      }}>
+        <div style={{ fontSize: "55px" }}>🚧</div>
 
-document.querySelectorAll(".choice").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".choice").forEach(b => b.classList.remove("selected"));
-    button.classList.add("selected");
-    gender = button.dataset.gender;
-  });
-});
-function addBubble(message, mine=false) {
-  const node = document.createElement("div");
-  node.className = "bubble" + (mine ? " mine" : "");
-  node.textContent = message;
-  $("messages").appendChild(node);
-  $("messages").scrollTop = $("messages").scrollHeight;
-}
-function startSearch(isNext=false) {
-  preference = $("preference").value;
-  matched = false;
-  $("setup").classList.add("hidden");
-  $("conversation").classList.remove("hidden");
-  $("messages").innerHTML = "";
-  $("matchState").classList.remove("hidden");
-  $("matchState").innerHTML = '<div class="pulse"></div><b>একজনকে খোঁজা হচ্ছে...</b><small>একটু অপেক্ষা করুন</small>';
-  $("status").textContent = "Searching for a stranger";
-  socket.emit(isNext ? "next" : "start-search", { gender, preference });
-}
-$("startBtn").addEventListener("click", () => startSearch());
-$("nextBtn").addEventListener("click", () => startSearch(true));
-$("stopBtn").addEventListener("click", () => {
-  socket.emit("stop-search");
-  $("conversation").classList.add("hidden");
-  $("setup").classList.remove("hidden");
-  $("status").textContent = "Ready to connect";
-});
-$("chatForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const input = $("messageInput");
-  const message = input.value.trim();
-  if (!message || !matched) return;
-  addBubble(message, true);
-  socket.emit("chat-message", message);
-  input.value = "";
-});
-socket.on("searching", () => { $("status").textContent = "Finding someone..."; });
-socket.on("matched", () => {
-  matched = true;
-  $("matchState").classList.add("hidden");
-  $("status").textContent = "Connected";
-  addBubble("আপনি একজনের সাথে যুক্ত হয়েছেন। কথা শুরু করুন!");
-});
-socket.on("chat-message", data => addBubble(data.message));
-socket.on("partner-left", () => {
-  matched = false;
-  $("matchState").classList.remove("hidden");
-  $("matchState").innerHTML = "<b>অপর ব্যক্তি চ্যাট ছেড়ে চলে গেছেন।</b><small>Next Stranger চাপুন নতুন কাউকে পেতে।</small>";
-  $("status").textContent = "Stranger disconnected";
-});
-socket.on("stopped", () => { matched = false; });
-socket.on("report-received", () => alert("Report received. এই চ্যাটটি বন্ধ করা হয়েছে।"));
-socket.on("blocked", () => alert("এই ব্যবহারকারীকে ব্লক করা হয়েছে।"));
-$("reportBtn").addEventListener("click", () => {
-  const reason = prompt("Report reason লিখুন:");
-  if (reason) socket.emit("report", { reason });
-});
-$("blockBtn").addEventListener("click", () => {
-  if (confirm("এই ব্যক্তিকে ব্লক করতে চান?")) socket.emit("block");
-});
+        <h2 style={{ color: "#0284c7" }}>
+          📢 বিশেষ ঘোষণা
+        </h2>
 
-$("lobbyToggle").addEventListener("click", () => {
-  inLobby = !inLobby;
-  $("lobbyPanel").classList.toggle("hidden", !inLobby);
-  $("lobbyToggle").textContent = inLobby ? "Leave Lobby" : "Join Lobby";
-  socket.emit(inLobby ? "join-lobby" : "leave-lobby");
-});
-function lobbyLine(message) {
-  const p = document.createElement("p");
-  p.textContent = message;
-  $("lobbyMessages").appendChild(p);
-  $("lobbyMessages").scrollTop = $("lobbyMessages").scrollHeight;
+        <div style={{
+          height: "4px",
+          width: "65px",
+          background: "#38bdf8",
+          margin: "15px auto",
+          borderRadius: "10px"
+        }} />
+
+        <p style={{ color: "#334155", lineHeight: "1.9" }}>
+          আমাদের ওয়েবসাইটটি বর্তমানে Development-এর কাজ চলমান রয়েছে।
+        </p>
+
+        <p style={{ color: "#334155", lineHeight: "1.9" }}>
+          খুব শীঘ্রই আবারও নতুনভাবে চালু (Launch) হতে যাচ্ছে।
+          নতুন কিছু ফিচার ও সুন্দর অভিজ্ঞতা নিয়ে আমরা ফিরে আসছি।
+        </p>
+
+        <p style={{ color: "#64748b", lineHeight: "1.8" }}>
+          সাময়িক অসুবিধার জন্য আন্তরিকভাবে দুঃখিত।
+        </p>
+
+        <h3 style={{ color: "#0284c7" }}>
+          ❤️ আমাদের সাথেই থাকুন।
+        </h3>
+
+        <div style={{
+          marginTop: "25px",
+          background: "#e0f2fe",
+          color: "#0369a1",
+          padding: "13px",
+          borderRadius: "12px",
+          fontWeight: "bold",
+          letterSpacing: "2px"
+        }}>
+          COMING SOON... 🚀
+        </div>
+      </div>
+    </div>
+  );
 }
-$("lobbyForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const input = $("lobbyInput");
-  if (input.value.trim()) socket.emit("lobby-message", input.value.trim());
-  input.value = "";
-});
-socket.on("lobby-history", items => {
-  $("lobbyMessages").innerHTML = "";
-  items.forEach(item => lobbyLine(item.message));
-});
-socket.on("lobby-message", item => lobbyLine(item.message));
-socket.on("lobby-count", count => { $("lobbyCount").textContent = count + " online"; });
