@@ -14,6 +14,64 @@ const io = new Server(server, {
   cors: { origin: "*" }
 });
 
+const waiting = [];
+const reports = [];
+
+function removeFromQueue(id) {
+  const index = waiting.findIndex(u => u.id === id);
+  if (index !== -1) waiting.splice(index, 1);
+}
+
+function endMatch(socket) {
+  const partnerId = socket.data.partnerId;
+  socket.data.partnerId = null;
+
+  if (partnerId) {
+    const partner = io.sockets.sockets.get(partnerId);
+    if (partner) {
+      partner.data.partnerId = null;
+      partner.emit("match-ended");
+    }
+  }
+}
+
+function findMatch(socket, profile) {
+  removeFromQueue(socket.id);
+  endMatch(socket);
+
+  const nickname = String(profile.nickname || "বন্ধু").slice(0, 20);
+  const district = String(profile.district || "").slice(0, 40);
+
+  const index = waiting.findIndex(u => u.id !== socket.id);
+
+  if (index === -1) {
+    waiting.push({ id: socket.id, nickname, district });
+    socket.emit("waiting");
+    return;
+  }
+
+  const stranger = waiting.splice(index, 1)[0];
+  const partner = io.sockets.sockets.get(stranger.id);
+
+  if (!partner) {
+    findMatch(socket, profile);
+    return;
+  }
+
+  socket.data.partnerId = partner.id;
+  partner.data.partnerId = socket.id;
+
+  socket.emit("matched", {
+    nickname: stranger.nickname,
+    district: stranger.district
+  });
+
+  partner.emit("matched", {
+    nickname,
+    district
+  });
+}
+
 app.get("/", (req, res) => {
   res.send("Jamalpur Strangers Backend Connected!");
 });
@@ -25,15 +83,58 @@ app.get("/api/status", (req, res) => {
   });
 });
 
-io.on("connection", (socket) => {
-  console.log("User connected:", socket.id);
+io.on("connection", socket => {
+  socket.on("find-match", profile => {
+    findMatch(socket, profile || {});
+  });
 
-  socket.on("chat-message", (data) => {
-    socket.broadcast.emit("chat-message", data);
+  socket.on("next-match", profile => {
+    removeFromQueue(socket.id);
+    endMatch(socket);
+    findMatch(socket, profile || {});
+  });
+
+  socket.on("leave-chat", () => {
+    removeFromQueue(socket.id);
+    endMatch(socket);
+  });
+
+  socket.on("chat-message", data => {
+    const partnerId = socket.data.partnerId;
+    if (!partnerId) return;
+
+    const text = String(data.text || "").trim().slice(0, 1000);
+    if (!text) return;
+
+    const partner = io.sockets.sockets.get(partnerId);
+    if (partner) {
+      partner.emit("receive-message", {
+        text,
+        time: Date.now()
+      });
+    }
+  });
+
+  socket.on("report-user", data => {
+    reports.push({
+      reporter: socket.id,
+      reported: socket.data.partnerId,
+      reason: String(data.reason || "অন্যান্য").slice(0, 200),
+      time: Date.now()
+    });
+
+    socket.emit("report-received");
+  });
+
+  socket.on("block-user", () => {
+    removeFromQueue(socket.id);
+    endMatch(socket);
+    socket.emit("blocked");
   });
 
   socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
+    removeFromQueue(socket.id);
+    endMatch(socket);
   });
 });
 
