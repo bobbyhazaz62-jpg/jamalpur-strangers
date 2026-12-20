@@ -1,10 +1,7 @@
 
 const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
 
-const Upozila = [
-"জামালপুর সদর, মেলান্দহ, ইসলামপুর, দেওয়ানগঞ্জ, বকশীগঞ্জ, মাদারগঞ্জ, সরিষাবাড়ী।
-  "
-];
+const Upozila = ['জামালপুর সদর, মেলান্দহ, ইসলামপুর, দেওয়ানগঞ্জ, বকশীগঞ্জ, মাদারগঞ্জ, সরিষাবাড়ী'];
 
 const $ = id => document.getElementById(id);
 
