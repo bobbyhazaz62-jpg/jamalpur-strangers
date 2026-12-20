@@ -62,7 +62,7 @@ function start() {
   }
 
   if (!district.value) {
-    alert("জেলা নির্বাচন করুন");
+    alert("উপজেলা নির্বাচন করুন");
     return;
   }
 
