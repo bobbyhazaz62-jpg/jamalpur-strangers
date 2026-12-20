@@ -1,176 +1,98 @@
-
-const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
-
-const districts=['মেলান্দহ', 'জামালপুর সদর', 'মাদারগঞ্জ', 'ইসলামপুর', 'দেওয়ানগঞ্জ', 'বকশীগঞ্জ','সরিষাবাড়ি'];
+const socket = io();
 const $ = id => document.getElementById(id);
-
-const district = $("district");
-
-districts.forEach(d => {
-  const option = document.createElement("option");
-  option.value = d;
-  option.textContent = d;
-  district.appendChild(option);
-});
-
-const socket = io(BACKEND_URL, {
-  transports: ["websocket", "polling"]
-});
-
-const join = $("join");
-const chat = $("chat");
-const messages = $("messages");
-
-let profile = {};
+let gender = "unknown";
 let matched = false;
+let inLobby = false;
+let preference = "any";
 
-function notice(text) {
-  messages.innerHTML = "";
-  const div = document.createElement("div");
-  div.className = "notice";
-  div.textContent = text;
-  messages.appendChild(div);
+document.querySelectorAll(".choice").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".choice").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    gender = button.dataset.gender;
+  });
+});
+function addBubble(message, mine=false) {
+  const node = document.createElement("div");
+  node.className = "bubble" + (mine ? " mine" : "");
+  node.textContent = message;
+  $("messages").appendChild(node);
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
-
-function addMessage(text, mine = false) {
-  const div = document.createElement("div");
-  div.className = mine ? "my-message" : "their-message";
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-function showChat() {
-  join.classList.add("hidden");
-  chat.classList.remove("hidden");
-}
-
-function start() {
-  const name = $("nickname").value.trim();
-
-  if (!name) {
-    alert("একটি ডাকনাম লিখুন");
-    return;
-  }
-
-  if (!district.value) {
-    alert("উপজেলা নির্বাচন করুন");
-    return;
-  }
-
-  profile = {
-    nickname: name,
-    district: district.value
-  };
-
+function startSearch(isNext=false) {
+  preference = $("preference").value;
   matched = false;
-  showChat();
-
-  $("matchName").textContent = "অপেক্ষা করুন...";
-  $("matchDistrict").textContent = "অন্য বন্ধু খোঁজা হচ্ছে";
-
-  notice("একজন বন্ধুর জন্য অপেক্ষা করুন...");
-  socket.emit("find-match", profile);
+  $("setup").classList.add("hidden");
+  $("conversation").classList.remove("hidden");
+  $("messages").innerHTML = "";
+  $("matchState").classList.remove("hidden");
+  $("matchState").innerHTML = '<div class="pulse"></div><b>একজনকে খোঁজা হচ্ছে...</b><small>একটু অপেক্ষা করুন</small>';
+  $("status").textContent = "Searching for a stranger";
+  socket.emit(isNext ? "next" : "start-search", { gender, preference });
 }
-
-$("start").onclick = start;
-
-socket.on("connect", () => {
-  console.log("Backend connected");
+$("startBtn").addEventListener("click", () => startSearch());
+$("nextBtn").addEventListener("click", () => startSearch(true));
+$("stopBtn").addEventListener("click", () => {
+  socket.emit("stop-search");
+  $("conversation").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+  $("status").textContent = "Ready to connect";
 });
-
-socket.on("connect_error", () => {
-  notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
-});
-
-socket.on("waiting", () => {
-  matched = false;
-  notice("অপেক্ষা করুন... অন্য একজন অনলাইন ব্যবহারকারী খোঁজা হচ্ছে।");
-});
-
-socket.on("matched", user => {
-  matched = true;
-
-  $("matchName").textContent = user.nickname || "অচেনা বন্ধু";
-  $("matchDistrict").textContent = user.district || "বাংলাদেশ";
-
-  notice("নতুন বন্ধু যুক্ত হয়েছেন। কথা শুরু করুন!");
-});
-
-socket.on("match-ended", () => {
-  matched = false;
-  notice("অন্য ব্যবহারকারী চ্যাট ছেড়ে গেছেন। Next Stranger চাপুন।");
-});
-
-$("sendForm").onsubmit = e => {
-  e.preventDefault();
-
-  const input = $("message");
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  if (!matched) {
-    alert("আগে একজন Stranger-এর সাথে Match হতে হবে।");
-    return;
-  }
-
-  socket.emit("chat-message", { text });
-  addMessage(text, true);
+$("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("messageInput");
+  const message = input.value.trim();
+  if (!message || !matched) return;
+  addBubble(message, true);
+  socket.emit("chat-message", message);
   input.value = "";
-};
-
-socket.on("receive-message", data => {
-  addMessage(data.text || "");
+});
+socket.on("searching", () => { $("status").textContent = "Finding someone..."; });
+socket.on("matched", () => {
+  matched = true;
+  $("matchState").classList.add("hidden");
+  $("status").textContent = "Connected";
+  addBubble("আপনি একজনের সাথে যুক্ত হয়েছেন। কথা শুরু করুন!");
+});
+socket.on("chat-message", data => addBubble(data.message));
+socket.on("partner-left", () => {
+  matched = false;
+  $("matchState").classList.remove("hidden");
+  $("matchState").innerHTML = "<b>অপর ব্যক্তি চ্যাট ছেড়ে চলে গেছেন।</b><small>Next Stranger চাপুন নতুন কাউকে পেতে।</small>";
+  $("status").textContent = "Stranger disconnected";
+});
+socket.on("stopped", () => { matched = false; });
+socket.on("report-received", () => alert("Report received. এই চ্যাটটি বন্ধ করা হয়েছে।"));
+socket.on("blocked", () => alert("এই ব্যবহারকারীকে ব্লক করা হয়েছে।"));
+$("reportBtn").addEventListener("click", () => {
+  const reason = prompt("Report reason লিখুন:");
+  if (reason) socket.emit("report", { reason });
+});
+$("blockBtn").addEventListener("click", () => {
+  if (confirm("এই ব্যক্তিকে ব্লক করতে চান?")) socket.emit("block");
 });
 
-$("next").onclick = () => {
-  matched = false;
-  $("matchName").textContent = "খোঁজা হচ্ছে...";
-  $("matchDistrict").textContent = "Random Match";
-
-  notice("নতুন বন্ধু খোঁজা হচ্ছে...");
-  socket.emit("next-match", profile);
-};
-
-$("leave").onclick = () => {
-  socket.emit("leave-chat");
-  matched = false;
-  chat.classList.add("hidden");
-  join.classList.remove("hidden");
-  messages.innerHTML = "";
-};
-
-$("report").onclick = () => {
-  if (!matched) {
-    alert("কোনো Match নেই।");
-    return;
-  }
-
-  const reason = prompt("Report করার কারণ লিখুন:");
-
-  if (reason) {
-    socket.emit("report-user", { reason });
-    alert("Report পাঠানো হয়েছে।");
-  }
-};
-
-$("block").onclick = () => {
-  if (!matched) {
-    alert("কোনো Match নেই।");
-    return;
-  }
-
-  socket.emit("block-user");
-  matched = false;
-  notice("ব্যবহারকারীকে এই চ্যাট থেকে Block করা হয়েছে।");
-};
-
-socket.on("blocked", () => {
-  matched = false;
-  notice("Block সম্পন্ন হয়েছে।");
+$("lobbyToggle").addEventListener("click", () => {
+  inLobby = !inLobby;
+  $("lobbyPanel").classList.toggle("hidden", !inLobby);
+  $("lobbyToggle").textContent = inLobby ? "Leave Lobby" : "Join Lobby";
+  socket.emit(inLobby ? "join-lobby" : "leave-lobby");
 });
-
-socket.on("report-received", () => {
-  console.log("Report received");
+function lobbyLine(message) {
+  const p = document.createElement("p");
+  p.textContent = message;
+  $("lobbyMessages").appendChild(p);
+  $("lobbyMessages").scrollTop = $("lobbyMessages").scrollHeight;
+}
+$("lobbyForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("lobbyInput");
+  if (input.value.trim()) socket.emit("lobby-message", input.value.trim());
+  input.value = "";
 });
+socket.on("lobby-history", items => {
+  $("lobbyMessages").innerHTML = "";
+  items.forEach(item => lobbyLine(item.message));
+});
+socket.on("lobby-message", item => lobbyLine(item.message));
+socket.on("lobby-count", count => { $("lobbyCount").textContent = count + " online"; });
