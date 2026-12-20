@@ -1,7 +1,191 @@
-const districts=['ঢাকা','চট্টগ্রাম','রাজশাহী','খুলনা','বরিশাল','সিলেট','রংপুর','ময়মনসিংহ','জামালপুর','শেরপুর','নেত্রকোনা','টাঙ্গাইল','কিশোরগঞ্জ','গাজীপুর','নারায়ণগঞ্জ','নরসিংদী','ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','শরীয়তপুর','রাজবাড়ী','গাইবান্ধা','দিনাজপুর','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও','বগুড়া','জয়পুরহাট','নওগাঁ','নাটোর','চাঁপাইনবাবগঞ্জ','পাবনা','সিরাজগঞ্জ','যশোর','সাতক্ষীরা','মেহেরপুর','নড়াইল','চুয়াডাঙ্গা','কুষ্টিয়া','মাগুরা','ঝিনাইদহ','বাগেরহাট','চাঁদপুর','কুমিল্লা','ফেনী','লক্ষ্মীপুর','নোয়াখালী','ব্রাহ্মণবাড়িয়া','খাগড়াছড়ি','রাঙামাটি','বান্দরবান','কক্সবাজার','হবিগঞ্জ','মৌলভীবাজার','সুনামগঞ্জ','পটুয়াখালী','ভোলা','বরগুনা','ঝালকাঠি','পিরোজপুর'];
-const district=document.querySelector('#district');districts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;district.append(o)});
-const chat=document.querySelector('#chat'), join=document.querySelector('#join');
-function start(){const name=document.querySelector('#nickname').value.trim();if(!name){alert('একটি ডাকনাম লিখুন');return}if(!district.value){alert('জেলা নির্বাচন করুন');return}join.classList.add('hidden');chat.classList.remove('hidden');document.querySelector('#matchName').textContent='অচেনা বন্ধু';document.querySelector('#matchDistrict').textContent='Random match · '+district.value;document.querySelector('#messages').innerHTML='<div class="notice">ডেমো মোড: এখানে এখনো real-time stranger সংযুক্ত নয়। Backend যোগ করলে live chat চালু হবে।</div>'}
-document.querySelector('#start').onclick=start;document.querySelector('#next').onclick=()=>{document.querySelector('#messages').innerHTML='<div class="notice">নতুন match খুঁজতে backend সংযোগ প্রয়োজন।</div>'};document.querySelector('#leave').onclick=()=>{chat.classList.add('hidden');join.classList.remove('hidden')};
-document.querySelector('#sendForm').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#message').value.trim();if(v){alert('এটি ডেমো। মেসেজ পাঠাতে real-time server প্রয়োজন।');document.querySelector('#message').value=''}};
-document.querySelector('#report').onclick=()=>alert('ডেমো Report: বাস্তব রিপোর্ট সংরক্ষণের জন্য backend প্রয়োজন।');document.querySelector('#block').onclick=()=>alert('ডেমো Block: স্থায়ী block list backend-এ সংরক্ষণ করতে হবে।');
+
+const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
+
+const districts = [
+"ঢাকা","চট্টগ্রাম","রাজশাহী","খুলনা","বরিশাল","সিলেট",
+"রংপুর","ময়মনসিংহ","জামালপুর","শেরপুর","নেত্রকোনা",
+"টাঙ্গাইল","কিশোরগঞ্জ","গাজীপুর","নারায়ণগঞ্জ","নরসিংদী",
+"ফরিদপুর","গোপালগঞ্জ","মাদারীপুর","শরীয়তপুর","রাজবাড়ী",
+"গাইবান্ধা","দিনাজপুর","কুড়িগ্রাম","লালমনিরহাট","নীলফামারী",
+"পঞ্চগড়","ঠাকুরগাঁও","বগুড়া","জয়পুরহাট","নওগাঁ","নাটোর",
+"চাঁপাইনবাবগঞ্জ","পাবনা","সিরাজগঞ্জ","যশোর","সাতক্ষীরা",
+"মেহেরপুর","নড়াইল","চুয়াডাঙ্গা","কুষ্টিয়া","মাগুরা",
+"ঝিনাইদহ","বাগেরহাট","চাঁদপুর","কুমিল্লা","ফেনী",
+"লক্ষ্মীপুর","নোয়াখালী","ব্রাহ্মণবাড়িয়া","খাগড়াছড়ি",
+"রাঙামাটি","বান্দরবান","কক্সবাজার","হবিগঞ্জ",
+"মৌলভীবাজার","সুনামগঞ্জ","পটুয়াখালী","ভোলা",
+"বরগুনা","ঝালকাঠি","পিরোজপুর"
+];
+
+const $ = id => document.getElementById(id);
+
+const district = $("district");
+
+districts.forEach(d => {
+  const option = document.createElement("option");
+  option.value = d;
+  option.textContent = d;
+  district.appendChild(option);
+});
+
+const socket = io(BACKEND_URL, {
+  transports: ["websocket", "polling"]
+});
+
+const join = $("join");
+const chat = $("chat");
+const messages = $("messages");
+
+let profile = {};
+let matched = false;
+
+function notice(text) {
+  messages.innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "notice";
+  div.textContent = text;
+  messages.appendChild(div);
+}
+
+function addMessage(text, mine = false) {
+  const div = document.createElement("div");
+  div.className = mine ? "my-message" : "their-message";
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showChat() {
+  join.classList.add("hidden");
+  chat.classList.remove("hidden");
+}
+
+function start() {
+  const name = $("nickname").value.trim();
+
+  if (!name) {
+    alert("একটি ডাকনাম লিখুন");
+    return;
+  }
+
+  if (!district.value) {
+    alert("জেলা নির্বাচন করুন");
+    return;
+  }
+
+  profile = {
+    nickname: name,
+    district: district.value
+  };
+
+  matched = false;
+  showChat();
+
+  $("matchName").textContent = "অপেক্ষা করুন...";
+  $("matchDistrict").textContent = "অন্য বন্ধু খোঁজা হচ্ছে";
+
+  notice("একজন বন্ধুর জন্য অপেক্ষা করুন...");
+  socket.emit("find-match", profile);
+}
+
+$("start").onclick = start;
+
+socket.on("connect", () => {
+  console.log("Backend connected");
+});
+
+socket.on("connect_error", () => {
+  notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
+});
+
+socket.on("waiting", () => {
+  matched = false;
+  notice("অপেক্ষা করুন... অন্য একজন অনলাইন ব্যবহারকারী খোঁজা হচ্ছে।");
+});
+
+socket.on("matched", user => {
+  matched = true;
+
+  $("matchName").textContent = user.nickname || "অচেনা বন্ধু";
+  $("matchDistrict").textContent = user.district || "বাংলাদেশ";
+
+  notice("নতুন বন্ধু যুক্ত হয়েছেন। কথা শুরু করুন!");
+});
+
+socket.on("match-ended", () => {
+  matched = false;
+  notice("অন্য ব্যবহারকারী চ্যাট ছেড়ে গেছেন। Next Stranger চাপুন।");
+});
+
+$("sendForm").onsubmit = e => {
+  e.preventDefault();
+
+  const input = $("message");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  if (!matched) {
+    alert("আগে একজন Stranger-এর সাথে Match হতে হবে।");
+    return;
+  }
+
+  socket.emit("chat-message", { text });
+  addMessage(text, true);
+  input.value = "";
+};
+
+socket.on("receive-message", data => {
+  addMessage(data.text || "");
+});
+
+$("next").onclick = () => {
+  matched = false;
+  $("matchName").textContent = "খোঁজা হচ্ছে...";
+  $("matchDistrict").textContent = "Random Match";
+
+  notice("নতুন বন্ধু খোঁজা হচ্ছে...");
+  socket.emit("next-match", profile);
+};
+
+$("leave").onclick = () => {
+  socket.emit("leave-chat");
+  matched = false;
+  chat.classList.add("hidden");
+  join.classList.remove("hidden");
+  messages.innerHTML = "";
+};
+
+$("report").onclick = () => {
+  if (!matched) {
+    alert("কোনো Match নেই।");
+    return;
+  }
+
+  const reason = prompt("Report করার কারণ লিখুন:");
+
+  if (reason) {
+    socket.emit("report-user", { reason });
+    alert("Report পাঠানো হয়েছে।");
+  }
+};
+
+$("block").onclick = () => {
+  if (!matched) {
+    alert("কোনো Match নেই।");
+    return;
+  }
+
+  socket.emit("block-user");
+  matched = false;
+  notice("ব্যবহারকারীকে এই চ্যাট থেকে Block করা হয়েছে।");
+};
+
+socket.on("blocked", () => {
+  matched = false;
+  notice("Block সম্পন্ন হয়েছে।");
+});
+
+socket.on("report-received", () => {
+  console.log("Report received");
+});
