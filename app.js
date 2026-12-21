@@ -316,32 +316,39 @@ themeToggle.onclick = () => {
   const isLight = document.body.classList.contains("light-mode");
   setTheme(isLight ? "dark" : "light");
 };
-// RANDOM CHAT EMOJI REACTION
+// RANDOM CHAT REACTION
 
 let selectedMessage = null;
 
+const reactionPicker = $("reactionPicker");
+
 document.addEventListener("click", e => {
-  const message = e.target.closest("#messages .my-message, #messages .their-message");
+  const message = e.target.closest(
+    "#messages .my-message, #messages .their-message"
+  );
 
   if (message) {
     selectedMessage = message;
-    $("reactionPicker").classList.remove("hidden");
+    message.appendChild(reactionPicker);
+    reactionPicker.classList.remove("hidden");
   }
 });
 
-document.querySelectorAll("#reactionPicker button").forEach(button => {
-  button.onclick = () => {
+reactionPicker.querySelectorAll("button").forEach(button => {
+  button.onclick = e => {
+    e.stopPropagation();
+
     if (!selectedMessage) return;
 
     let reaction = selectedMessage.querySelector(".reaction");
 
     if (!reaction) {
-      reaction = document.createElement("span");
+      reaction = document.createElement("div");
       reaction.className = "reaction";
       selectedMessage.appendChild(reaction);
     }
 
     reaction.textContent = button.dataset.emoji;
-    $("reactionPicker").classList.add("hidden");
+    reactionPicker.classList.add("hidden");
   };
 });
