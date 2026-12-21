@@ -125,6 +125,9 @@ socket.on("leave-lobby", () => {
   socket.leave("jamalpur-lobby");
   socket.data.lobbyUser = null;
 });
+  io.to("jamalpur-lobby").emit("lobby-users", {
+  count: io.sockets.adapter.rooms.get("jamalpur-lobby")?.size || 0
+});
   socket.on("find-match", profile => {
     findMatch(socket, profile || {});
   });
