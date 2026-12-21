@@ -292,3 +292,9 @@ $("lobbyLeave").onclick = () => {
   join.classList.remove("hidden");
   lobbyMessages.innerHTML = "";
 };
+socket.on("lobby-users", data => {
+  const counter = $("lobbyUserCount");
+  if (counter) {
+    counter.textContent = "🟢 অনলাইনে আছেন: " + data.count + " জন";
+  }
+});
