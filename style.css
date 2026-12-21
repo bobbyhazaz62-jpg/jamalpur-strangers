@@ -554,3 +554,30 @@ body.light-mode footer {
   font-weight: 800;
   color: #ffffff;
 }
+#reactionPicker {
+  display: flex;
+  gap: 5px;
+  padding: 4px 6px;
+  margin-top: 5px;
+  width: fit-content;
+  background: #252525;
+  border-radius: 20px;
+}
+
+#reactionPicker.hidden {
+  display: none;
+}
+
+#reactionPicker button {
+  width: auto;
+  padding: 3px;
+  font-size: 16px;
+  background: transparent;
+  border: none;
+}
+
+.reaction {
+  font-size: 13px;
+  margin-top: 4px;
+  display: block;
+}
