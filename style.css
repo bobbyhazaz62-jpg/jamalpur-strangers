@@ -763,3 +763,34 @@ body.light-mode footer {
   align-self: center;
   margin-left: auto;
 }
+
+.topbar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+.brand-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.topbar #onlineCounter {
+  display: flex;
+  margin: 0;
+}
+
+.topbar #themeToggle {
+  align-self: flex-end;
+  margin-top: -30px;
+  flex-shrink: 0;
+}
+
+.topbar::after {
+  content: "";
+  width: 100%;
+  border-bottom: 1px solid #9995;
+}
