@@ -230,3 +230,65 @@ socket.on("blocked", () => {
 socket.on("report-received", () => {
   console.log("Report received");
 });
+
+// PUBLIC LOBBY FRONTEND
+
+const lobby = $("lobby");
+const lobbyMessages = $("lobbyMessages");
+const lobbyForm = $("lobbyForm");
+const lobbyInput = $("lobbyMessage");
+
+function addLobbyMessage(text, mine = false) {
+  const div = document.createElement("div");
+  div.className = mine ? "my-message" : "their-message";
+  div.textContent = text;
+  lobbyMessages.appendChild(div);
+  lobbyMessages.scrollTop = lobbyMessages.scrollHeight;
+}
+
+$("openLobby").onclick = () => {
+  if (!district.value) {
+    alert("আগে উপজেলা নির্বাচন করুন।");
+    return;
+  }
+
+  join.classList.add("hidden");
+  chat.classList.add("hidden");
+  lobby.classList.remove("hidden");
+
+  lobbyMessages.innerHTML = "";
+  socket.emit("join-lobby", {
+    district: district.value
+  });
+};
+
+socket.on("lobby-joined", data => {
+  addLobbyMessage(data.message || "Lobby-তে যুক্ত হয়েছেন!");
+});
+
+socket.on("lobby-system", data => {
+  addLobbyMessage(data.text || "");
+});
+
+lobbyForm.onsubmit = e => {
+  e.preventDefault();
+
+  const text = lobbyInput.value.trim();
+  if (!text) return;
+
+  socket.emit("lobby-message", { text });
+
+  addLobbyMessage("আপনি: " + text, true);
+  lobbyInput.value = "";
+};
+
+socket.on("lobby-message", data => {
+  addLobbyMessage(data.district + ": " + data.text);
+});
+
+$("lobbyLeave").onclick = () => {
+  socket.emit("leave-lobby");
+  lobby.classList.add("hidden");
+  join.classList.remove("hidden");
+  lobbyMessages.innerHTML = "";
+};
