@@ -112,6 +112,8 @@ function setTyping(show) {
       indicator.id = "typingIndicator";
       indicator.className = "typing-indicator";
       indicator.textContent = "✍️ অপরজন লিখছে...";
+indicator.style.display = "block";
+indicator.style.color = "#ffffff";
       messages.appendChild(indicator);
     }
   } else if (indicator) {
