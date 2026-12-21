@@ -86,19 +86,15 @@ app.get("/api/status", (req, res) => {
 io.on("connection", socket => {
   // PUBLIC LOBBY
 
+// PUBLIC LOBBY
+
 socket.on("join-lobby", data => {
   const district = String(data.district || "").trim();
-
   if (!district) return;
 
   socket.join("jamalpur-lobby");
-  io.to("jamalpur-lobby").emit("lobby-users", {
-  count: io.sockets.adapter.rooms.get("jamalpur-lobby").size
-});
 
-  socket.data.lobbyUser = {
-    district
-  };
+  socket.data.lobbyUser = { district };
 
   socket.emit("lobby-joined", {
     message: "Public Lobby-তে যুক্ত হয়েছেন!"
@@ -107,6 +103,10 @@ socket.on("join-lobby", data => {
   socket.to("jamalpur-lobby").emit("lobby-system", {
     text: district + " থেকে একজন বন্ধু Lobby-তে যোগ দিয়েছেন।"
   });
+
+  io.to("jamalpur-lobby").emit("lobby-users", {
+    count: io.sockets.adapter.rooms.get("jamalpur-lobby").size
+  });
 });
 
 socket.on("lobby-message", data => {
@@ -114,7 +114,7 @@ socket.on("lobby-message", data => {
 
   if (!text || !socket.data.lobbyUser) return;
 
-  io.to("jamalpur-lobby").emit("lobby-message", {
+  socket.to("jamalpur-lobby").emit("lobby-message", {
     district: socket.data.lobbyUser.district,
     text,
     time: Date.now()
@@ -122,6 +122,13 @@ socket.on("lobby-message", data => {
 });
 
 socket.on("leave-lobby", () => {
+  socket.leave("jamalpur-lobby");
+  socket.data.lobbyUser = null;
+
+  io.to("jamalpur-lobby").emit("lobby-users", {
+    count: io.sockets.adapter.rooms.get("jamalpur-lobby")?.size || 0
+  });
+});
   socket.leave("jamalpur-lobby");
   socket.data.lobbyUser = null;
 });
