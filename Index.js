@@ -17,23 +17,50 @@ const waiting = [];
 const reports = [];
 
 // LIVE ONLINE COUNTER
-function broadcastOnlineCount() {
-  const count = io.of("/").sockets.size;
-
-  io.emit("online-count", count);
+function getOnlineCount() {
+  return io.of("/").sockets.size;
 }
 
+function broadcastOnlineCount() {
+  io.emit("online-count", getOnlineCount());
+}
+
+// HOME
+app.get("/", (req, res) => {
+  res.send("Jamalpur Strangers Backend Connected!");
+});
+
+// STATUS
+app.get("/api/status", (req, res) => {
+  res.json({
+    success: true,
+    message: "Backend Connected"
+  });
+});
+
+// LIVE ONLINE API
+app.get("/api/online", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({
+    success: true,
+    online: getOnlineCount()
+  });
+});
+
+// REMOVE QUEUE
 function removeFromQueue(id) {
   const index = waiting.findIndex(u => u.id === id);
   if (index !== -1) waiting.splice(index, 1);
 }
 
+// END MATCH
 function endMatch(socket) {
   const partnerId = socket.data.partnerId;
   socket.data.partnerId = null;
 
   if (partnerId) {
     const partner = io.sockets.sockets.get(partnerId);
+
     if (partner) {
       partner.data.partnerId = null;
       partner.emit("match-ended");
@@ -41,6 +68,7 @@ function endMatch(socket) {
   }
 }
 
+// FIND MATCH
 function findMatch(socket, profile) {
   removeFromQueue(socket.id);
   endMatch(socket);
@@ -78,38 +106,17 @@ function findMatch(socket, profile) {
   });
 }
 
-app.get("/", (req, res) => {
-  res.send("Jamalpur Strangers Backend Connected!");
-});
-
-app.get("/api/status", (req, res) => {
-  res.json({
-    success: true,
-    message: "Backend Connected"
-  });
-});
-
-// LIVE ONLINE API
-app.get("/api/online", (req, res) => {
-  res.json({
-    success: true,
-    online: io.of("/").sockets.size
-  });
-});
-
+// SOCKET CONNECTION
 io.on("connection", socket => {
 
-  // UPDATE LIVE ONLINE COUNT
   broadcastOnlineCount();
 
   // PUBLIC LOBBY
-
   socket.on("join-lobby", data => {
     const district = String(data.district || "").trim();
     if (!district) return;
 
     socket.join("jamalpur-lobby");
-
     socket.data.lobbyUser = { district };
 
     socket.emit("lobby-joined", {
@@ -146,6 +153,7 @@ io.on("connection", socket => {
     });
   });
 
+  // RANDOM CHAT
   socket.on("find-match", profile => {
     findMatch(socket, profile || {});
   });
@@ -178,6 +186,7 @@ io.on("connection", socket => {
     }
   });
 
+  // REPORT
   socket.on("report-user", data => {
     reports.push({
       reporter: socket.id,
@@ -189,15 +198,13 @@ io.on("connection", socket => {
     socket.emit("report-received");
   });
 
+  // TYPING
   socket.on("typing", () => {
     const partnerId = socket.data.partnerId;
     if (!partnerId) return;
 
     const partner = io.sockets.sockets.get(partnerId);
-
-    if (partner) {
-      partner.emit("user-typing");
-    }
+    if (partner) partner.emit("user-typing");
   });
 
   socket.on("stop-typing", () => {
@@ -208,22 +215,24 @@ io.on("connection", socket => {
     if (partner) partner.emit("user-stop-typing");
   });
 
+  // BLOCK
   socket.on("block-user", () => {
     removeFromQueue(socket.id);
     endMatch(socket);
     socket.emit("blocked");
   });
 
+  // DISCONNECT
   socket.on("disconnect", () => {
     removeFromQueue(socket.id);
     endMatch(socket);
 
-    // UPDATE COUNT WHEN USER LEAVES
     broadcastOnlineCount();
   });
 
 });
 
+// SERVER START
 const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, () => {
