@@ -540,7 +540,17 @@ body.light-mode footer {
   letter-spacing: 0.3px;
 }
 
+.brand {
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  color: #ffffff !important;
+  letter-spacing: 0.3px;
+  text-shadow: 2px 2px 0 #000000;
+}
+
 .brand span {
   font-family: Arial, sans-serif;
   font-weight: 800;
+  color: #ffffff;
 }
