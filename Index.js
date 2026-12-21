@@ -92,6 +92,9 @@ socket.on("join-lobby", data => {
   if (!district) return;
 
   socket.join("jamalpur-lobby");
+  io.to("jamalpur-lobby").emit("lobby-users", {
+  count: io.sockets.adapter.rooms.get("jamalpur-lobby").size
+});
 
   socket.data.lobbyUser = {
     district
