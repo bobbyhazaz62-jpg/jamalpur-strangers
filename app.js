@@ -12,13 +12,19 @@ const districts = [
 ];
 const $ = id => document.getElementById(id);
 
+
 const district = $("district");
 
-districts.forEach(d => {
-  const option = document.createElement("option");
-  option.value = d;
-  option.textContent = d;
-  district.appendChild(option);
+document.querySelectorAll(".district-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    district.value = button.dataset.value;
+
+    document.querySelectorAll(".district-btn").forEach(btn => {
+      btn.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+  });
 });
 
 const socket = io(BACKEND_URL, {
