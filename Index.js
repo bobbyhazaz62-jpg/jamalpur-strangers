@@ -126,9 +126,7 @@ io.on("connection", socket => {
     socket.emit("report-received");
   });
 
-  socket.on("block-user", () => {
-    
-socket.on("typing", () => {
+  socket.on("typing", () => {
   const partnerId = socket.data.partnerId;
   if (!partnerId) return;
 
@@ -144,10 +142,11 @@ socket.on("stop-typing", () => {
   if (partner) partner.emit("user-stop-typing");
 });
 
-    removeFromQueue(socket.id);
-    endMatch(socket);
-    socket.emit("blocked");
-  });
+socket.on("block-user", () => {
+  removeFromQueue(socket.id);
+  endMatch(socket);
+  socket.emit("blocked");
+});
 
   socket.on("disconnect", () => {
     removeFromQueue(socket.id);
