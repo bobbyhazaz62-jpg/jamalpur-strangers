@@ -694,3 +694,49 @@ body.light-mode footer {
     transform: rotate(360deg);
   }
 }
+
+#onlineCounter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border-radius: 40px;
+  background: rgba(30,180,110,0.10);
+  border: 1px solid rgba(50,220,140,0.35);
+  color: #39df91;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,220,120,0.08);
+}
+
+.online-dot {
+  width: 9px;
+  height: 9px;
+  background: #35e58b;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #35e58b;
+  animation: onlinePulse 1.5s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes onlinePulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 10px #35e58b;
+  }
+  50% {
+    opacity: .5;
+    box-shadow: 0 0 3px #35e58b;
+  }
+}
+
+@media(max-width:480px) {
+  #onlineCounter {
+    padding: 8px 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+}
