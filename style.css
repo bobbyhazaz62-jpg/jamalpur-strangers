@@ -740,3 +740,14 @@ body.light-mode footer {
     gap: 6px;
   }
 }
+.brand-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.brand-area .tag {
+  margin: 0;
+  font-size: 12px;
+}
