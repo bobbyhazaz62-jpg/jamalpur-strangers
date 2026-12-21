@@ -122,7 +122,8 @@ indicator.style.color = "#ffffff";
 }
 
 socket.on("user-typing", () => {
-  if (matched) setTyping(true);
+  console.log("TYPING EVENT RECEIVED");
+  setTyping(true);
 });
 
 socket.on("user-stop-typing", () => {
