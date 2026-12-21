@@ -297,3 +297,22 @@ socket.on("lobby-users", data => {
     counter.textContent = "🟢 অনলাইনে আছেন: " + data.count + " জন";
   }
 });
+// DARK / WHITE MODE
+
+const themeToggle = $("themeToggle");
+
+function setTheme(theme) {
+  document.body.classList.toggle("light-mode", theme === "light");
+
+  themeToggle.textContent =
+    theme === "light" ? "🌙 Dark Mode" : "☀️ White Mode";
+
+  localStorage.setItem("websiteTheme", theme);
+}
+
+setTheme(localStorage.getItem("websiteTheme") || "dark");
+
+themeToggle.onclick = () => {
+  const isLight = document.body.classList.contains("light-mode");
+  setTheme(isLight ? "dark" : "light");
+};
