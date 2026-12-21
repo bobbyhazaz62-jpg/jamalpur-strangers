@@ -652,3 +652,45 @@ body.light-mode footer {
     padding: 10px 3px;
   }
 }
+
+/* STRANGER SEARCH ANIMATION */
+
+.search-loading {
+  min-height: 250px;
+  margin: 18px 0;
+  border-radius: 16px;
+  background: #172b35;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.loading-spinner {
+  width: 65px;
+  height: 65px;
+  border: 7px solid #263f4a;
+  border-top-color: #f5c400;
+  border-bottom-color: #f5c400;
+  border-radius: 50%;
+  animation: strangerSpin 0.8s linear infinite;
+}
+
+.search-loading h3 {
+  color: #f5c400;
+  margin: 0;
+  font-size: 21px;
+}
+
+.search-loading p {
+  color: #bdbdbd;
+  margin: 0;
+}
+
+@keyframes strangerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
