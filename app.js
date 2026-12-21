@@ -31,6 +31,37 @@ let matched = false;
 let typingTimer;
 let selectedMessage = null;
 
+// =================================
+// LIVE ONLINE COUNTER
+// =================================
+
+function updateOnlineCounter(count) {
+  const counter = $("onlineCount");
+
+  if (counter) {
+    counter.textContent = Math.max(0, Number(count) || 0);
+  }
+}
+
+socket.on("connect", async () => {
+  console.log("Backend connected");
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/online`);
+    const data = await response.json();
+
+    if (data.success) {
+      updateOnlineCounter(data.online);
+    }
+  } catch (error) {
+    console.log("Online counter error:", error);
+  }
+});
+
+socket.on("online-count", count => {
+  updateOnlineCounter(count);
+});
+
 // DISTRICT SELECTION
 
 document.querySelectorAll(".district-btn").forEach(button => {
@@ -152,26 +183,12 @@ function setTyping(show) {
 socket.on("user-typing", () => setTyping(true));
 socket.on("user-stop-typing", () => setTyping(false));
 
-// SERVER CONNECTION
-
-socket.on("connect", () => {
-  console.log("Backend connected");
-});
+// SERVER CONNECTION ERROR
 
 socket.on("connect_error", () => {
   if (!chat.classList.contains("hidden")) {
     hideSearching();
     notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
-  }
-});
-
-// PREMIUM LIVE ONLINE COUNTER
-
-socket.on("online-count", count => {
-  const counter = $("onlineCount");
-
-  if (counter) {
-    counter.textContent = Number(count) || 0;
   }
 });
 
