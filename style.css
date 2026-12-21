@@ -354,3 +354,42 @@ footer p {
     flex: 1;
   }
 }
+
+/* PREMIUM UPAZILA SELECT BUTTONS */
+
+.district-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.district-btn {
+  background: #fffdf5;
+  color: #444;
+  border: 1px solid #e8dfc3;
+  border-radius: 12px;
+  padding: 15px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.district-btn:hover {
+  background: #fff4c4;
+  border-color: #e8b900;
+  transform: translateY(-2px);
+}
+
+.district-btn.selected {
+  background: #e8b900;
+  color: #252525;
+  border: 2px solid #c99b00;
+  box-shadow: 0 4px 12px rgba(201,155,0,.2);
+}
+
+@media (max-width: 380px) {
+  .district-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
