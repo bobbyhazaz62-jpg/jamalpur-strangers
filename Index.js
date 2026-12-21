@@ -128,10 +128,18 @@ io.on("connection", socket => {
 
   socket.on("typing", () => {
   const partnerId = socket.data.partnerId;
+
+  console.log("Typing from:", socket.id);
+  console.log("Partner:", partnerId);
+
   if (!partnerId) return;
 
   const partner = io.sockets.sockets.get(partnerId);
-  if (partner) partner.emit("user-typing");
+
+  if (partner) {
+    partner.emit("user-typing");
+    console.log("Typing event sent");
+  }
 });
 
 socket.on("stop-typing", () => {
