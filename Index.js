@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
@@ -16,6 +15,13 @@ const io = new Server(server, {
 
 const waiting = [];
 const reports = [];
+
+// LIVE ONLINE COUNTER
+function broadcastOnlineCount() {
+  const count = io.of("/").sockets.size;
+
+  io.emit("online-count", count);
+}
 
 function removeFromQueue(id) {
   const index = waiting.findIndex(u => u.id === id);
@@ -83,52 +89,63 @@ app.get("/api/status", (req, res) => {
   });
 });
 
+// LIVE ONLINE API
+app.get("/api/online", (req, res) => {
+  res.json({
+    success: true,
+    online: io.of("/").sockets.size
+  });
+});
+
 io.on("connection", socket => {
+
+  // UPDATE LIVE ONLINE COUNT
+  broadcastOnlineCount();
+
   // PUBLIC LOBBY
 
-// PUBLIC LOBBY
+  socket.on("join-lobby", data => {
+    const district = String(data.district || "").trim();
+    if (!district) return;
 
-socket.on("join-lobby", data => {
-  const district = String(data.district || "").trim();
-  if (!district) return;
+    socket.join("jamalpur-lobby");
 
-  socket.join("jamalpur-lobby");
+    socket.data.lobbyUser = { district };
 
-  socket.data.lobbyUser = { district };
+    socket.emit("lobby-joined", {
+      message: "Public Lobby-তে যুক্ত হয়েছেন!"
+    });
 
-  socket.emit("lobby-joined", {
-    message: "Public Lobby-তে যুক্ত হয়েছেন!"
+    socket.to("jamalpur-lobby").emit("lobby-system", {
+      text: district + " থেকে একজন বন্ধু Lobby-তে যোগ দিয়েছেন।"
+    });
+
+    io.to("jamalpur-lobby").emit("lobby-users", {
+      count: io.sockets.adapter.rooms.get("jamalpur-lobby").size
+    });
   });
 
-  socket.to("jamalpur-lobby").emit("lobby-system", {
-    text: district + " থেকে একজন বন্ধু Lobby-তে যোগ দিয়েছেন।"
+  socket.on("lobby-message", data => {
+    const text = String(data.text || "").trim().slice(0, 500);
+
+    if (!text || !socket.data.lobbyUser) return;
+
+    socket.to("jamalpur-lobby").emit("lobby-message", {
+      district: socket.data.lobbyUser.district,
+      text,
+      time: Date.now()
+    });
   });
 
-  io.to("jamalpur-lobby").emit("lobby-users", {
-    count: io.sockets.adapter.rooms.get("jamalpur-lobby").size
+  socket.on("leave-lobby", () => {
+    socket.leave("jamalpur-lobby");
+    socket.data.lobbyUser = null;
+
+    io.to("jamalpur-lobby").emit("lobby-users", {
+      count: io.sockets.adapter.rooms.get("jamalpur-lobby")?.size || 0
+    });
   });
-});
 
-socket.on("lobby-message", data => {
-  const text = String(data.text || "").trim().slice(0, 500);
-
-  if (!text || !socket.data.lobbyUser) return;
-
-  socket.to("jamalpur-lobby").emit("lobby-message", {
-    district: socket.data.lobbyUser.district,
-    text,
-    time: Date.now()
-  });
-});
-
-socket.on("leave-lobby", () => {
-  
-  socket.leave("jamalpur-lobby");
-  socket.data.lobbyUser = null;
-});
-  io.to("jamalpur-lobby").emit("lobby-users", {
-  count: io.sockets.adapter.rooms.get("jamalpur-lobby")?.size || 0
-});
   socket.on("find-match", profile => {
     findMatch(socket, profile || {});
   });
@@ -152,6 +169,7 @@ socket.on("leave-lobby", () => {
     if (!text) return;
 
     const partner = io.sockets.sockets.get(partnerId);
+
     if (partner) {
       partner.emit("receive-message", {
         text,
@@ -172,39 +190,38 @@ socket.on("leave-lobby", () => {
   });
 
   socket.on("typing", () => {
-  const partnerId = socket.data.partnerId;
+    const partnerId = socket.data.partnerId;
+    if (!partnerId) return;
 
-  console.log("Typing from:", socket.id);
-  console.log("Partner:", partnerId);
+    const partner = io.sockets.sockets.get(partnerId);
 
-  if (!partnerId) return;
+    if (partner) {
+      partner.emit("user-typing");
+    }
+  });
 
-  const partner = io.sockets.sockets.get(partnerId);
+  socket.on("stop-typing", () => {
+    const partnerId = socket.data.partnerId;
+    if (!partnerId) return;
 
-  if (partner) {
-    partner.emit("user-typing");
-    console.log("Typing event sent");
-  }
-});
+    const partner = io.sockets.sockets.get(partnerId);
+    if (partner) partner.emit("user-stop-typing");
+  });
 
-socket.on("stop-typing", () => {
-  const partnerId = socket.data.partnerId;
-  if (!partnerId) return;
-
-  const partner = io.sockets.sockets.get(partnerId);
-  if (partner) partner.emit("user-stop-typing");
-});
-
-socket.on("block-user", () => {
-  removeFromQueue(socket.id);
-  endMatch(socket);
-  socket.emit("blocked");
-});
+  socket.on("block-user", () => {
+    removeFromQueue(socket.id);
+    endMatch(socket);
+    socket.emit("blocked");
+  });
 
   socket.on("disconnect", () => {
     removeFromQueue(socket.id);
     endMatch(socket);
+
+    // UPDATE COUNT WHEN USER LEAVES
+    broadcastOnlineCount();
   });
+
 });
 
 const PORT = process.env.PORT || 3000;
