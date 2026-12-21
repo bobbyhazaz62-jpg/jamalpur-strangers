@@ -39,11 +39,21 @@
 
     <input id="nickname" type="hidden" value="Anonymous">
 
-    <label for="district">আপনার উপজেলা</label>
+    
+<label>আপনার উপজেলা নির্বাচন করুন</label>
 
-    <select id="district">
-      <option value="">উপজেলা নির্বাচন করুন</option>
-    </select>
+<div class="district-grid" id="districtGrid">
+  <button type="button" class="district-btn" data-value="জামালপুর সদর">জামালপুর সদর</button>
+  <button type="button" class="district-btn" data-value="মেলান্দহ">মেলান্দহ</button>
+  <button type="button" class="district-btn" data-value="ইসলামপুর">ইসলামপুর</button>
+  <button type="button" class="district-btn" data-value="দেওয়ানগঞ্জ">দেওয়ানগঞ্জ</button>
+  <button type="button" class="district-btn" data-value="বকশীগঞ্জ">বকশীগঞ্জ</button>
+  <button type="button" class="district-btn" data-value="মাদারগঞ্জ">মাদারগঞ্জ</button>
+  <button type="button" class="district-btn" data-value="সরিষাবাড়ী">সরিষাবাড়ী</button>
+</div>
+
+<input type="hidden" id="district" value="">
+    
 
     <button id="start" type="button">
       Random Stranger খুঁজুন →
