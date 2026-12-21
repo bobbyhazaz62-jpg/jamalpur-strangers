@@ -278,7 +278,6 @@ lobbyForm.onsubmit = e => {
 
   socket.emit("lobby-message", { text });
 
-  addLobbyMessage("আপনি: " + text, true);
   lobbyInput.value = "";
 };
 
