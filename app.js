@@ -89,6 +89,44 @@ function start() {
 
 $("start").onclick = start;
 
+let typingTimer;
+
+$("message").addEventListener("input", () => {
+  if (!matched) return;
+
+  socket.emit("typing");
+
+  clearTimeout(typingTimer);
+
+  typingTimer = setTimeout(() => {
+    socket.emit("stop-typing");
+  }, 1000);
+});
+
+function setTyping(show) {
+  let indicator = $("typingIndicator");
+
+  if (show) {
+    if (!indicator) {
+      indicator = document.createElement("div");
+      indicator.id = "typingIndicator";
+      indicator.className = "typing-indicator";
+      indicator.textContent = "✍️ অপরজন লিখছে...";
+      messages.appendChild(indicator);
+    }
+  } else if (indicator) {
+    indicator.remove();
+  }
+}
+
+socket.on("user-typing", () => {
+  if (matched) setTyping(true);
+});
+
+socket.on("user-stop-typing", () => {
+  setTyping(false);
+});
+
 socket.on("connect", () => {
   console.log("Backend connected");
 });
