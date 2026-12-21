@@ -1,33 +1,121 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jamalpur Strangers</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e5b800">
+  <title>Jamalpur Strangers</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header><a class="brand" href="#">🗨️ Jamalpur <span>Strangers</span></a><span class="tag">জামালপুরজুড়ে বন্ধু খুঁজুন</span></header>
+
+<header class="topbar">
+  <a class="brand" href="#">💬 Jamalpur <span>Strangers</span></a>
+  <div class="tag">জামালপুরের মানুষের মিলনমেলা</div>
+</header>
+
 <main>
-<section class="hero">
-<div class="eyebrow">ANONYMOUS • RANDOM • FRIENDLY</div>
-<h1>অচেনা মানুষের সাথে<br><em>নতুন আলাপ শুরু করুন</em></h1>
-<p>নিজের পরিচয় গোপন রেখে কথা বলুন। সম্মান বজায় রাখুন, ব্যক্তিগত তথ্য শেয়ার করবেন না।</p>
-<div class="panel" id="join">
-<label for="nickname">আপনার ডাকনাম</label><input id="nickname" maxlength="20" placeholder="যেমন: " ফাহাদ ">
-<label for="district">আপনার উপজেলা</label>
-<select id="district"><option value="">উপজেলা নির্বাচন করুন</option>
-</select>
-<button id="start">Random Stranger খুঁজুন →</button>
-<small>শুরু করলে আপনি নিয়ম ও নিরাপত্তা নির্দেশনা মেনে চলতে সম্মত হবেন।</small>
-</div>
-<section class="chat hidden" id="chat">
-<div class="chathead"><div><b id="matchName">Stranger</b><small id="matchDistrict">বাংলাদেশ</small></div><button class="outline" id="leave">চ্যাট ছাড়ুন</button></div>
-<div class="messages" id="messages"><div class="notice">এটি ডেমো চ্যাট। বাস্তব ব্যবহারকারীর সাথে সংযোগ এখনো চালু হয়নি।</div></div>
-<form id="sendForm"><input id="message" placeholder="মেসেজ লিখুন..." autocomplete="off"><button>পাঠান</button></form>
-<div class="actions"><button class="outline" id="next">Next Stranger</button><button class="danger" id="report">Report</button><button class="danger" id="block">Block</button></div>
+
+<section class="hero" id="home">
+
+  <div class="eyebrow">WELCOME TO JAMALPUR STRANGERS</div>
+
+  <h1>
+    নতুন মানুষের সাথে<br>
+    <em>নতুন গল্প শুরু হোক!</em>
+  </h1>
+
+  <p class="hero-text">
+    পরিচয় গোপন রেখে জামালপুরের মানুষের সাথে
+    বন্ধুত্ব করুন, গল্প করুন এবং সময় কাটান।
+  </p>
+
+  <div class="panel" id="join">
+
+    <div class="panel-title">আপনার উপজেলা নির্বাচন করুন</div>
+    <p>আপনার এলাকার মানুষের সাথে যুক্ত হতে উপজেলা নির্বাচন করুন।</p>
+
+    <input id="nickname" type="hidden" value="Anonymous">
+
+    <label for="district">আপনার উপজেলা</label>
+
+    <select id="district">
+      <option value="">উপজেলা নির্বাচন করুন</option>
+    </select>
+
+    <button id="start" type="button">
+      Random Stranger খুঁজুন →
+    </button>
+
+    <small>🔒 আপনার পরিচয় গোপন থাকবে। নিরাপদে কথা বলুন।</small>
+
+  </div>
+
 </section>
+
+<section class="chat hidden" id="chat">
+
+  <div class="chathead">
+    <div>
+      <b id="matchName">Anonymous</b>
+      <small id="matchDistrict">জামালপুর</small>
+    </div>
+    <button class="outline" id="leave">চ্যাট ছাড়ুন</button>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <form id="sendForm">
+    <input id="message" placeholder="আপনার মেসেজ লিখুন..." autocomplete="off">
+    <button type="submit">পাঠান</button>
+  </form>
+
+  <div class="actions">
+    <button class="outline" id="next">Next Stranger</button>
+    <button class="danger" id="report">Report</button>
+    <button class="danger" id="block">Block</button>
+  </div>
+
+</section>
+
+<section class="lobby hidden" id="lobby">
+
+  <div class="chathead">
+    <div>
+      <b>👥 Public Lobby</b>
+      <small id="lobbyStatus">সবার সাথে কথা বলুন</small>
+    </div>
+    <button class="outline" id="lobbyLeave">বের হন</button>
+  </div>
+
+  <div class="messages" id="lobbyMessages"></div>
+
+  <form id="lobbyForm">
+    <input id="lobbyMessage" placeholder="সবার জন্য মেসেজ লিখুন..." autocomplete="off">
+    <button type="submit">পাঠান</button>
+  </form>
+
+</section>
+
+<section class="lobby-entry">
+  <div class="lobby-icon">👥</div>
+  <h2>Public Lobby</h2>
+  <p>একসাথে অনেকের সাথে কথা বলুন। নতুন বন্ধু তৈরি করুন।</p>
+  <button id="openLobby">লবিতে প্রবেশ করুন →</button>
+</section>
+
 </main>
-<footer>© 2026 Jamalpur Strangers -Develpoment°Fahad Hossen · <a href="#safety">নিরাপত্তা</a><p id="safety">কাউকে টাকা পাঠাবেন না, OTP/পাসওয়ার্ড/ঠিকানা দেবেন না। হুমকি বা হয়রানি হলে চ্যাট বন্ধ করে রিপোর্ট করুন।</p></footer>
+
+<footer>
+  <strong>Jamalpur Strangers</strong>
+  <p>© 2026 · Developed by Fahad Hossen</p>
+  <p>নিরাপত্তা: OTP, পাসওয়ার্ড ও ব্যক্তিগত তথ্য শেয়ার করবেন না।</p>
+</footer>
+
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script src="app.js"></script>
+
 </body>
 </html>
