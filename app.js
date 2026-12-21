@@ -2,18 +2,37 @@
 const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
 
 const districts = [
-"জামালপুর সদর",
-"মেলান্দহ",
-"ইসলামপুর",
-"দেওয়ানগঞ্জ",
-"বকশীগঞ্জ",
-"মাদারগঞ্জ",
-"সরিষাবাড়ী"
+  "জামালপুর সদর",
+  "মেলান্দহ",
+  "ইসলামপুর",
+  "দেওয়ানগঞ্জ",
+  "বকশীগঞ্জ",
+  "মাদারগঞ্জ",
+  "সরিষাবাড়ী"
 ];
+
 const $ = id => document.getElementById(id);
 
-
 const district = $("district");
+const socket = io(BACKEND_URL, {
+  transports: ["websocket", "polling"]
+});
+
+const join = $("join");
+const chat = $("chat");
+const messages = $("messages");
+const lobby = $("lobby");
+const lobbyMessages = $("lobbyMessages");
+const lobbyForm = $("lobbyForm");
+const lobbyInput = $("lobbyMessage");
+const searchLoading = $("searchLoading");
+
+let profile = {};
+let matched = false;
+let typingTimer;
+let selectedMessage = null;
+
+// DISTRICT SELECTION
 
 document.querySelectorAll(".district-btn").forEach(button => {
   button.addEventListener("click", () => {
@@ -27,29 +46,36 @@ document.querySelectorAll(".district-btn").forEach(button => {
   });
 });
 
-const socket = io(BACKEND_URL, {
-  transports: ["websocket", "polling"]
-});
+// LOADING SYSTEM
 
-const join = $("join");
-const chat = $("chat");
-const messages = $("messages");
+function showSearching() {
+  searchLoading.classList.remove("hidden");
+  messages.classList.add("hidden");
+}
 
-let profile = {};
-let matched = false;
+function hideSearching() {
+  searchLoading.classList.add("hidden");
+  messages.classList.remove("hidden");
+}
+
+// CHAT FUNCTIONS
 
 function notice(text) {
   messages.innerHTML = "";
+
   const div = document.createElement("div");
   div.className = "notice";
   div.textContent = text;
+
   messages.appendChild(div);
 }
 
 function addMessage(text, mine = false) {
   const div = document.createElement("div");
+
   div.className = mine ? "my-message" : "their-message";
   div.textContent = text;
+
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -58,6 +84,8 @@ function showChat() {
   join.classList.add("hidden");
   chat.classList.remove("hidden");
 }
+
+// START RANDOM CHAT
 
 function start() {
   const name = $("nickname").value.trim();
@@ -68,7 +96,7 @@ function start() {
   }
 
   if (!district.value) {
-    alert(" উপজেলা নির্বাচন করুন");
+    alert("উপজেলা নির্বাচন করুন");
     return;
   }
 
@@ -78,18 +106,20 @@ function start() {
   };
 
   matched = false;
+
   showChat();
 
-  $("matchName").textContent = "অপেক্ষা করুন...";
-  $("matchDistrict").textContent = "অন্য বন্ধু খোঁজা হচ্ছে";
+  $("matchName").textContent = "খোঁজা হচ্ছে...";
+  $("matchDistrict").textContent = "Random Stranger";
 
-  notice("একজন বন্ধুর জন্য অপেক্ষা করুন...");
+  showSearching();
+
   socket.emit("find-match", profile);
 }
 
 $("start").onclick = start;
 
-let typingTimer;
+// TYPING INDICATOR
 
 $("message").addEventListener("input", () => {
   if (!matched) return;
@@ -112,8 +142,7 @@ function setTyping(show) {
       indicator.id = "typingIndicator";
       indicator.className = "typing-indicator";
       indicator.textContent = "✍️ অপরজন লিখছে...";
-indicator.style.display = "block";
-indicator.style.color = "#ffffff";
+
       messages.appendChild(indicator);
     }
   } else if (indicator) {
@@ -121,41 +150,56 @@ indicator.style.color = "#ffffff";
   }
 }
 
-socket.on("user-typing", () => {
-  console.log("TYPING EVENT RECEIVED");
-  setTyping(true);
-});
+socket.on("user-typing", () => setTyping(true));
+socket.on("user-stop-typing", () => setTyping(false));
 
-socket.on("user-stop-typing", () => {
-  setTyping(false);
-});
+// SERVER CONNECTION
 
 socket.on("connect", () => {
   console.log("Backend connected");
 });
 
 socket.on("connect_error", () => {
-  notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
+  if (!chat.classList.contains("hidden")) {
+    hideSearching();
+    notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
+  }
 });
+
+// WAITING FOR STRANGER
 
 socket.on("waiting", () => {
   matched = false;
-  notice("অপেক্ষা করুন... অন্য একজন অনলাইন ব্যবহারকারী খোঁজা হচ্ছে।");
+  showSearching();
 });
+
+// MATCH FOUND
 
 socket.on("matched", user => {
   matched = true;
 
-  $("matchName").textContent = user.nickname || "অচেনা বন্ধু";
-  $("matchDistrict").textContent = user.district || "বাংলাদেশ";
+  hideSearching();
 
-  notice("নতুন বন্ধু যুক্ত হয়েছেন। কথা শুরু করুন!");
+  $("matchName").textContent =
+    user.nickname || "অচেনা বন্ধু";
+
+  $("matchDistrict").textContent =
+    user.district || "বাংলাদেশ";
+
+  notice("🎉 নতুন বন্ধু যুক্ত হয়েছেন। কথা শুরু করুন!");
 });
+
+// MATCH ENDED
 
 socket.on("match-ended", () => {
   matched = false;
+
+  hideSearching();
+
   notice("অন্য ব্যবহারকারী চ্যাট ছেড়ে গেছেন। Next Stranger চাপুন।");
 });
+
+// SEND MESSAGE
 
 $("sendForm").onsubmit = e => {
   e.preventDefault();
@@ -171,31 +215,49 @@ $("sendForm").onsubmit = e => {
   }
 
   socket.emit("chat-message", { text });
+
   addMessage(text, true);
+
   input.value = "";
 };
+
+// RECEIVE MESSAGE
 
 socket.on("receive-message", data => {
   setTyping(false);
   addMessage(data.text || "");
 });
 
+// NEXT STRANGER
+
 $("next").onclick = () => {
   matched = false;
+
   $("matchName").textContent = "খোঁজা হচ্ছে...";
   $("matchDistrict").textContent = "Random Match";
 
-  notice("নতুন বন্ধু খোঁজা হচ্ছে...");
+  showSearching();
+
   socket.emit("next-match", profile);
 };
 
+// LEAVE CHAT
+
 $("leave").onclick = () => {
   socket.emit("leave-chat");
+
   matched = false;
+
   chat.classList.add("hidden");
   join.classList.remove("hidden");
+
+  hideSearching();
+
   messages.innerHTML = "";
+  $("message").value = "";
 };
+
+// REPORT USER
 
 $("report").onclick = () => {
   if (!matched) {
@@ -211,6 +273,8 @@ $("report").onclick = () => {
   }
 };
 
+// BLOCK USER
+
 $("block").onclick = () => {
   if (!matched) {
     alert("কোনো Match নেই।");
@@ -218,12 +282,15 @@ $("block").onclick = () => {
   }
 
   socket.emit("block-user");
+
   matched = false;
-  notice("ব্যবহারকারীকে এই চ্যাট থেকে Block করা হয়েছে।");
+
+  notice("ব্যবহারকারীকে Block করা হয়েছে।");
 };
 
 socket.on("blocked", () => {
   matched = false;
+  hideSearching();
   notice("Block সম্পন্ন হয়েছে।");
 });
 
@@ -231,20 +298,19 @@ socket.on("report-received", () => {
   console.log("Report received");
 });
 
-// PUBLIC LOBBY FRONTEND
-
-const lobby = $("lobby");
-const lobbyMessages = $("lobbyMessages");
-const lobbyForm = $("lobbyForm");
-const lobbyInput = $("lobbyMessage");
+// PUBLIC LOBBY
 
 function addLobbyMessage(text, mine = false) {
   const div = document.createElement("div");
+
   div.className = mine ? "my-message" : "their-message";
   div.textContent = text;
+
   lobbyMessages.appendChild(div);
   lobbyMessages.scrollTop = lobbyMessages.scrollHeight;
 }
+
+// OPEN LOBBY
 
 $("openLobby").onclick = () => {
   if (!district.value) {
@@ -257,6 +323,7 @@ $("openLobby").onclick = () => {
   lobby.classList.remove("hidden");
 
   lobbyMessages.innerHTML = "";
+
   socket.emit("join-lobby", {
     district: district.value
   });
@@ -270,10 +337,13 @@ socket.on("lobby-system", data => {
   addLobbyMessage(data.text || "");
 });
 
+// LOBBY MESSAGE
+
 lobbyForm.onsubmit = e => {
   e.preventDefault();
 
   const text = lobbyInput.value.trim();
+
   if (!text) return;
 
   socket.emit("lobby-message", { text });
@@ -285,24 +355,37 @@ socket.on("lobby-message", data => {
   addLobbyMessage(data.district + ": " + data.text);
 });
 
+// LEAVE LOBBY
+
 $("lobbyLeave").onclick = () => {
   socket.emit("leave-lobby");
+
   lobby.classList.add("hidden");
   join.classList.remove("hidden");
+
   lobbyMessages.innerHTML = "";
 };
+
+// ONLINE USERS
+
 socket.on("lobby-users", data => {
   const counter = $("lobbyUserCount");
+
   if (counter) {
-    counter.textContent = "🟢 অনলাইনে আছেন: " + data.count + " জন";
+    counter.textContent =
+      "🟢 অনলাইনে আছেন: " + data.count + " জন";
   }
 });
+
 // DARK / WHITE MODE
 
 const themeToggle = $("themeToggle");
 
 function setTheme(theme) {
-  document.body.classList.toggle("light-mode", theme === "light");
+  document.body.classList.toggle(
+    "light-mode",
+    theme === "light"
+  );
 
   themeToggle.textContent =
     theme === "light" ? "🌙 Dark Mode" : "☀️ White Mode";
@@ -313,12 +396,13 @@ function setTheme(theme) {
 setTheme(localStorage.getItem("websiteTheme") || "dark");
 
 themeToggle.onclick = () => {
-  const isLight = document.body.classList.contains("light-mode");
+  const isLight =
+    document.body.classList.contains("light-mode");
+
   setTheme(isLight ? "dark" : "light");
 };
-// RANDOM CHAT REACTION
 
-let selectedMessage = null;
+// RANDOM CHAT REACTION
 
 const reactionPicker = $("reactionPicker");
 
@@ -329,6 +413,7 @@ document.addEventListener("click", e => {
 
   if (message) {
     selectedMessage = message;
+
     message.appendChild(reactionPicker);
     reactionPicker.classList.remove("hidden");
   }
@@ -349,6 +434,7 @@ reactionPicker.querySelectorAll("button").forEach(button => {
     }
 
     reaction.textContent = button.dataset.emoji;
+
     reactionPicker.classList.add("hidden");
   };
 });
