@@ -173,6 +173,7 @@ $("sendForm").onsubmit = e => {
 };
 
 socket.on("receive-message", data => {
+  setTyping(false);
   addMessage(data.text || "");
 });
 
