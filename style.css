@@ -27,3 +27,330 @@
   overflow-wrap: anywhere;
 }
 }
+
+/* PREMIUM JAMALPUR STRANGERS DESIGN */
+
+:root {
+  --yellow: #e8b900;
+  --deep-yellow: #c99b00;
+  --dark: #242424;
+  --white: #ffffff;
+  --light: #fffdf5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--light);
+  color: var(--dark);
+  font-family: Arial, "Noto Sans Bengali", sans-serif;
+}
+
+.topbar {
+  background: var(--white);
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 18px rgba(0,0,0,.05);
+  border-bottom: 1px solid #f1e8c8;
+}
+
+.brand {
+  color: #222;
+  font-size: 22px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--deep-yellow);
+}
+
+.tag {
+  color: #777;
+  font-size: 13px;
+}
+
+.hero {
+  text-align: center;
+  padding: 75px 18px 55px;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: #fff2bd;
+  color: #967100;
+  padding: 9px 17px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 55px);
+  line-height: 1.4;
+  margin: 25px 0 15px;
+  font-weight: 900;
+}
+
+.hero h1 em {
+  color: var(--deep-yellow);
+  font-style: normal;
+}
+
+.hero-text {
+  color: #777;
+  max-width: 550px;
+  margin: 0 auto 30px;
+  line-height: 1.9;
+}
+
+.panel,
+.chat,
+.lobby {
+  background: var(--white);
+  width: min(100% - 30px, 470px);
+  margin: 25px auto;
+  padding: 27px;
+  border-radius: 22px;
+  border: 1px solid #f1e6c2;
+  box-shadow: 0 12px 40px rgba(90,70,0,.08);
+  text-align: left;
+}
+
+.panel-title {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.panel p {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+label {
+  display: block;
+  margin: 22px 0 9px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #e8e2d2;
+  border-radius: 12px;
+  background: #fffefa;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(232,185,0,.13);
+}
+
+button {
+  background: var(--yellow);
+  color: #242424;
+  border: none;
+  padding: 14px 19px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: var(--deep-yellow);
+  transform: translateY(-1px);
+}
+
+#start {
+  width: 100%;
+  margin-top: 22px;
+  padding: 17px;
+}
+
+.panel small {
+  display: block;
+  text-align: center;
+  color: #888;
+  margin-top: 17px;
+  line-height: 1.6;
+}
+
+.chat,
+.lobby {
+  max-width: 650px;
+}
+
+.chathead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #eee;
+}
+
+.chathead b,
+.chathead small {
+  display: block;
+}
+
+.chathead small {
+  color: #888;
+  margin-top: 5px;
+}
+
+.messages {
+  min-height: 250px;
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 5px;
+  overflow-y: auto;
+}
+
+.notice {
+  text-align: center;
+  color: #967100;
+  background: #fff7d9;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.my-message,
+.their-message {
+  padding: 12px 16px;
+  border-radius: 15px;
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}
+
+.my-message {
+  align-self: flex-end;
+  background: #f9df79;
+  color: #333;
+}
+
+.their-message {
+  align-self: flex-start;
+  background: #f0f0f0;
+  color: #333;
+}
+
+#sendForm,
+#lobbyForm {
+  display: flex;
+  gap: 9px;
+}
+
+#sendForm input,
+#lobbyForm input {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.outline {
+  background: #fff8df;
+  border: 1px solid #e8cf73;
+}
+
+.danger {
+  background: #fff0ed;
+  color: #c0392b;
+}
+
+.lobby-entry {
+  max-width: 470px;
+  margin: 35px auto 65px;
+  padding: 30px;
+  text-align: center;
+  background: white;
+  border: 1px solid #f1e6c2;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(90,70,0,.07);
+}
+
+.lobby-icon {
+  font-size: 40px;
+}
+
+.lobby-entry h2 {
+  margin-bottom: 8px;
+}
+
+.lobby-entry p {
+  color: #888;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+#openLobby {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.typing-indicator {
+  color: #967100;
+  font-size: 13px;
+  font-style: italic;
+  padding: 5px 10px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  background: #292929;
+  color: white;
+  text-align: center;
+  padding: 28px 15px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+footer p {
+  color: #ccc;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 15px;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .hero {
+    padding-top: 50px;
+  }
+
+  .panel,
+  .chat,
+  .lobby {
+    padding: 20px;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}
