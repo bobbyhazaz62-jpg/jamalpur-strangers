@@ -452,3 +452,19 @@ header h1 {
   text-align: left;
   margin-left: 15px;
 }
+.topbar {
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: center;
+  text-align: left !important;
+}
+
+.topbar .brand {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  text-align: left !important;
+}
+
+.topbar .tag {
+  margin-left: auto;
+}
