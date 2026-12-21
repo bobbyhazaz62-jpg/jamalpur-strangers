@@ -1,4 +1,3 @@
-
 const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
 
 const districts = [
@@ -163,6 +162,16 @@ socket.on("connect_error", () => {
   if (!chat.classList.contains("hidden")) {
     hideSearching();
     notice("সার্ভারের সাথে সংযোগ হচ্ছে না। একটু পরে চেষ্টা করুন।");
+  }
+});
+
+// PREMIUM LIVE ONLINE COUNTER
+
+socket.on("online-count", count => {
+  const counter = $("onlineCount");
+
+  if (counter) {
+    counter.textContent = Number(count) || 0;
   }
 });
 
@@ -366,7 +375,7 @@ $("lobbyLeave").onclick = () => {
   lobbyMessages.innerHTML = "";
 };
 
-// ONLINE USERS
+// LOBBY ONLINE USERS
 
 socket.on("lobby-users", data => {
   const counter = $("lobbyUserCount");
