@@ -84,6 +84,44 @@ app.get("/api/status", (req, res) => {
 });
 
 io.on("connection", socket => {
+  // PUBLIC LOBBY
+
+socket.on("join-lobby", data => {
+  const district = String(data.district || "").trim();
+
+  if (!district) return;
+
+  socket.join("jamalpur-lobby");
+
+  socket.data.lobbyUser = {
+    district
+  };
+
+  socket.emit("lobby-joined", {
+    message: "Public Lobby-তে যুক্ত হয়েছেন!"
+  });
+
+  socket.to("jamalpur-lobby").emit("lobby-system", {
+    text: district + " থেকে একজন বন্ধু Lobby-তে যোগ দিয়েছেন।"
+  });
+});
+
+socket.on("lobby-message", data => {
+  const text = String(data.text || "").trim().slice(0, 500);
+
+  if (!text || !socket.data.lobbyUser) return;
+
+  io.to("jamalpur-lobby").emit("lobby-message", {
+    district: socket.data.lobbyUser.district,
+    text,
+    time: Date.now()
+  });
+});
+
+socket.on("leave-lobby", () => {
+  socket.leave("jamalpur-lobby");
+  socket.data.lobbyUser = null;
+});
   socket.on("find-match", profile => {
     findMatch(socket, profile || {});
   });
