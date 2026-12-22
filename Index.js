@@ -23,7 +23,7 @@ const AI_MODEL = "openai/gpt-oss-20b";
 
 // LIVE ONLINE COUNTER
 function getOnlineCount() {
-  return 38 + io.of("/").sockets.size;
+  return 8 + io.of("/").sockets.size;
 }
 
 function broadcastOnlineCount() {
