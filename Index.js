@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
@@ -15,6 +16,10 @@ const io = new Server(server, {
 
 const waiting = [];
 const reports = [];
+const waitingTimers = new Map();
+
+const AI_WAIT_TIME = 8000;
+const AI_MODEL = "openai/gpt-oss-20b";
 
 // LIVE ONLINE COUNTER
 function getOnlineCount() {
@@ -32,31 +37,31 @@ app.get("/", (req, res) => {
 
 // STATUS
 app.get("/api/status", (req, res) => {
-  res.json({
-    success: true,
-    message: "Backend Connected"
-  });
+  res.json({ success: true, message: "Backend Connected" });
 });
 
-// LIVE ONLINE API
+// ONLINE API
 app.get("/api/online", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json({
-    success: true,
-    online: getOnlineCount()
-  });
+  res.json({ success: true, online: getOnlineCount() });
 });
 
 // REMOVE QUEUE
 function removeFromQueue(id) {
   const index = waiting.findIndex(u => u.id === id);
   if (index !== -1) waiting.splice(index, 1);
+
+  clearTimeout(waitingTimers.get(id));
+  waitingTimers.delete(id);
 }
 
 // END MATCH
 function endMatch(socket) {
   const partnerId = socket.data.partnerId;
   socket.data.partnerId = null;
+  socket.data.aiMode = false;
+  socket.data.aiHistory = [];
+  socket.data.aiBusy = false;
 
   if (partnerId) {
     const partner = io.sockets.sockets.get(partnerId);
@@ -78,37 +83,143 @@ function findMatch(socket, profile) {
 
   const index = waiting.findIndex(u => u.id !== socket.id);
 
-  if (index === -1) {
-    waiting.push({ id: socket.id, nickname, district });
-    socket.emit("waiting");
+  if (index !== -1) {
+    const stranger = waiting.splice(index, 1)[0];
+
+    clearTimeout(waitingTimers.get(stranger.id));
+    waitingTimers.delete(stranger.id);
+
+    const partner = io.sockets.sockets.get(stranger.id);
+
+    if (partner) {
+      socket.data.aiMode = false;
+      partner.data.aiMode = false;
+
+      socket.data.partnerId = partner.id;
+      partner.data.partnerId = socket.id;
+
+      socket.emit("matched", {
+        nickname: stranger.nickname,
+        district: stranger.district
+      });
+
+      partner.emit("matched", {
+        nickname,
+        district
+      });
+
+      return;
+    }
+  }
+
+  waiting.push({ id: socket.id, nickname, district });
+  socket.emit("waiting");
+
+  // ৮ সেকেন্ডে মানুষ না পেলে AI
+  const timer = setTimeout(() => {
+    const position = waiting.findIndex(u => u.id === socket.id);
+
+    if (position === -1 || !socket.connected) return;
+
+    waiting.splice(position, 1);
+    waitingTimers.delete(socket.id);
+
+    socket.data.aiMode = true;
+    socket.data.partnerId = null;
+    socket.data.aiBusy = false;
+    socket.data.aiHistory = [];
+
+    socket.emit("ai-matched", {
+      nickname: "Jamalpur AI Friend",
+      district: "AI Friend",
+      greeting: "আসসালামু আলাইকুম! 😊 আমি Jamalpur AI Friend। কেমন আছেন? চলুন একটু গল্প করি!"
+    });
+  }, AI_WAIT_TIME);
+
+  waitingTimers.set(socket.id, timer);
+}
+
+// AI RESPONSE
+async function getAIReply(socket, userText) {
+  const apiKey = process.env.GROQ_API_KEY;
+
+  if (!apiKey) {
+    socket.emit("ai-error", {
+      message: "AI API Key পাওয়া যাচ্ছে না।"
+    });
     return;
   }
 
-  const stranger = waiting.splice(index, 1)[0];
-  const partner = io.sockets.sockets.get(stranger.id);
+  if (socket.data.aiBusy) return;
 
-  if (!partner) {
-    findMatch(socket, profile);
-    return;
+  socket.data.aiBusy = true;
+
+  const history = socket.data.aiHistory || [];
+
+  history.push({
+    role: "user",
+    content: userText
+  });
+
+  try {
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          messages: [
+            {
+              role: "system",
+              content: "তোমার নাম Jamalpur AI Friend। তুমি একজন বন্ধুসুলভ AI সহকারী। সবসময় স্বাভাবিক, আন্তরিক ও সহজ বাংলায় কথা বলবে। ব্যবহারকারী যে ভাষায় কথা বলে সেই ভাষায় উত্তর দেবে। সংক্ষিপ্ত ও সুন্দর উত্তর দেবে। নিজেকে AI হিসেবে পরিচয় দেবে, কখনো মানুষ বলে দাবি করবে না।"
+            },
+            ...history.slice(-12)
+          ],
+          temperature: 0.8,
+          max_tokens: 400
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Groq API error: " + response.status);
+    }
+
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) throw new Error("Empty AI response");
+
+    history.push({
+      role: "assistant",
+      content: reply
+    });
+
+    socket.data.aiHistory = history.slice(-12);
+
+    if (socket.connected && socket.data.aiMode) {
+      socket.emit("ai-reply", { text: reply });
+    }
+
+  } catch (error) {
+    console.error("AI Error:", error.message);
+
+    if (socket.connected) {
+      socket.emit("ai-error", {
+        message: "AI এখন উত্তর দিতে পারছে না। একটু পরে চেষ্টা করুন।"
+      });
+    }
+  } finally {
+    socket.data.aiBusy = false;
   }
-
-  socket.data.partnerId = partner.id;
-  partner.data.partnerId = socket.id;
-
-  socket.emit("matched", {
-    nickname: stranger.nickname,
-    district: stranger.district
-  });
-
-  partner.emit("matched", {
-    nickname,
-    district
-  });
 }
 
 // SOCKET CONNECTION
 io.on("connection", socket => {
-
   broadcastOnlineCount();
 
   // PUBLIC LOBBY
@@ -169,12 +280,20 @@ io.on("connection", socket => {
     endMatch(socket);
   });
 
+  // SEND MESSAGE
   socket.on("chat-message", data => {
-    const partnerId = socket.data.partnerId;
-    if (!partnerId) return;
-
     const text = String(data.text || "").trim().slice(0, 1000);
     if (!text) return;
+
+    // AI CHAT
+    if (socket.data.aiMode) {
+      getAIReply(socket, text);
+      return;
+    }
+
+    // HUMAN CHAT
+    const partnerId = socket.data.partnerId;
+    if (!partnerId) return;
 
     const partner = io.sockets.sockets.get(partnerId);
 
@@ -226,10 +345,8 @@ io.on("connection", socket => {
   socket.on("disconnect", () => {
     removeFromQueue(socket.id);
     endMatch(socket);
-
     broadcastOnlineCount();
   });
-
 });
 
 // SERVER START
