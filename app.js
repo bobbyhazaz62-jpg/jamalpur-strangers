@@ -542,3 +542,75 @@ reactionPicker.querySelectorAll("button").forEach(button => {
     reactionPicker.classList.add("hidden");
   };
 });
+
+/* =================================
+   USER COLOR THEME SYSTEM
+================================= */
+
+const colorToggle = $("colorToggle");
+const colorPanel = $("colorPanel");
+
+const colorThemes = {
+  purple: { main: "#7C3AED", deep: "#5B21B6", text: "#ffffff" },
+  blue:   { main: "#0EA5E9", deep: "#0369A1", text: "#111111" },
+  green:  { main: "#059669", deep: "#047857", text: "#ffffff" },
+  pink:   { main: "#E11D48", deep: "#BE123C", text: "#ffffff" },
+  orange: { main: "#F59E0B", deep: "#B45309", text: "#111111" },
+  dark:   { main: "#374151", deep: "#1F2937", text: "#ffffff" },
+  rose:   { main: "#EC4899", deep: "#BE185D", text: "#ffffff" },
+  cyan:   { main: "#0891B2", deep: "#0E7490", text: "#ffffff" }
+};
+
+function setColorTheme(name) {
+  const theme = colorThemes[name];
+
+  if (!theme) return;
+
+  document.documentElement.style.setProperty(
+    "--yellow", theme.main
+  );
+
+  document.documentElement.style.setProperty(
+    "--deep", theme.deep
+  );
+
+  document.documentElement.style.setProperty(
+    "--user-text", theme.text
+  );
+
+  // Save selected color
+  localStorage.setItem("userColorTheme", name);
+
+  // Update selected button
+  document.querySelectorAll(".color-options button").forEach(btn => {
+    btn.classList.toggle(
+      "active",
+      btn.dataset.color === name
+    );
+  });
+
+  // Update browser theme color
+  const meta = document.querySelector('meta[name="theme-color"]');
+
+  if (meta) {
+    meta.setAttribute("content", theme.main);
+  }
+}
+
+// Open / Close color panel
+colorToggle.addEventListener("click", () => {
+  colorPanel.classList.toggle("hidden");
+});
+
+// Select color
+document.querySelectorAll(".color-options button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    setColorTheme(btn.dataset.color);
+    colorPanel.classList.add("hidden");
+  });
+});
+
+// Load saved color
+setColorTheme(
+  localStorage.getItem("userColorTheme") || "orange"
+);
