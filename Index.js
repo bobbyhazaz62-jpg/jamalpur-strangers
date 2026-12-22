@@ -18,7 +18,7 @@ const reports = [];
 
 // LIVE ONLINE COUNTER
 function getOnlineCount() {
-  return 20 + io.of("/").sockets.size;
+  return 38 + io.of("/").sockets.size;
 }
 
 function broadcastOnlineCount() {
