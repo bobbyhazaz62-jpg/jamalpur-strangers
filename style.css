@@ -794,3 +794,90 @@ body.light-mode footer {
   width: 100%;
   border-bottom: 1px solid #9995;
 }
+
+/* =================================
+   USER COLOR THEME SYSTEM
+================================= */
+
+:root {
+  --yellow: #f5c400;
+  --deep: #c99b00;
+  --user-text: #111111;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.header-controls #themeToggle,
+.header-controls #colorToggle {
+  margin: 0;
+  align-self: center;
+  min-width: auto;
+  padding: 9px 12px;
+}
+
+#colorToggle {
+  background: var(--yellow);
+  color: var(--user-text);
+}
+
+.color-panel {
+  width: min(270px, calc(100% - 24px));
+  margin: 8px 0 8px auto;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--deep);
+  border-radius: 15px;
+  box-shadow: 0 8px 25px #0005;
+}
+
+.color-title {
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: var(--yellow);
+}
+
+.color-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.color-options button {
+  background: var(--swatch);
+  color: white;
+  border: 2px solid transparent;
+  padding: 10px 5px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.color-options button.active {
+  border: 2px solid white;
+  outline: 2px solid var(--swatch);
+}
+
+body.light-mode .color-panel {
+  background: #fff;
+  color: #222;
+}
+
+body.light-mode .color-options button {
+  color: white;
+}
+
+@media(max-width:650px) {
+  .header-controls {
+    align-self: flex-end;
+    margin-top: 5px;
+  }
+
+  .color-panel {
+    margin-right: 0;
+  }
+}
