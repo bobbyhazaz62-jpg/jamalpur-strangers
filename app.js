@@ -1,3 +1,4 @@
+
 const BACKEND_URL = "https://jamalpur-strangerss.onrender.com";
 
 const districts = [
@@ -62,7 +63,9 @@ socket.on("online-count", count => {
   updateOnlineCounter(count);
 });
 
+// =================================
 // DISTRICT SELECTION
+// =================================
 
 document.querySelectorAll(".district-btn").forEach(button => {
   button.addEventListener("click", () => {
@@ -76,7 +79,9 @@ document.querySelectorAll(".district-btn").forEach(button => {
   });
 });
 
+// =================================
 // LOADING SYSTEM
+// =================================
 
 function showSearching() {
   searchLoading.classList.remove("hidden");
@@ -88,7 +93,9 @@ function hideSearching() {
   messages.classList.remove("hidden");
 }
 
+// =================================
 // CHAT FUNCTIONS
+// =================================
 
 function notice(text) {
   messages.innerHTML = "";
@@ -115,7 +122,9 @@ function showChat() {
   chat.classList.remove("hidden");
 }
 
+// =================================
 // START RANDOM CHAT
+// =================================
 
 function start() {
   const name = $("nickname").value.trim();
@@ -149,7 +158,9 @@ function start() {
 
 $("start").onclick = start;
 
+// =================================
 // TYPING INDICATOR
+// =================================
 
 $("message").addEventListener("input", () => {
   if (!matched) return;
@@ -183,7 +194,9 @@ function setTyping(show) {
 socket.on("user-typing", () => setTyping(true));
 socket.on("user-stop-typing", () => setTyping(false));
 
+// =================================
 // SERVER CONNECTION ERROR
+// =================================
 
 socket.on("connect_error", () => {
   if (!chat.classList.contains("hidden")) {
@@ -192,14 +205,18 @@ socket.on("connect_error", () => {
   }
 });
 
+// =================================
 // WAITING FOR STRANGER
+// =================================
 
 socket.on("waiting", () => {
   matched = false;
   showSearching();
 });
 
-// MATCH FOUND
+// =================================
+// HUMAN MATCH FOUND
+// =================================
 
 socket.on("matched", user => {
   matched = true;
@@ -215,7 +232,50 @@ socket.on("matched", user => {
   notice("🎉 নতুন বন্ধু যুক্ত হয়েছেন। কথা শুরু করুন!");
 });
 
+// =================================
+// JAMALPUR AI FRIEND
+// =================================
+
+socket.on("ai-matched", user => {
+  matched = true;
+
+  hideSearching();
+
+  $("matchName").textContent =
+    "🤖 " + (user.nickname || "Jamalpur AI Friend");
+
+  $("matchDistrict").textContent =
+    user.district || "AI Friend";
+
+  notice(
+    user.greeting ||
+    "আসসালামু আলাইকুম! ❤️ আমি Jamalpur AI Friend। তোমার সাথে কথা বলতে এসেছি!"
+  );
+});
+
+// AI REPLY
+
+socket.on("ai-reply", data => {
+  setTyping(false);
+
+  addMessage(
+    "🤖 Jamalpur AI: " + (data.text || "")
+  );
+});
+
+// AI ERROR
+
+socket.on("ai-error", data => {
+  setTyping(false);
+
+  addMessage(
+    "⚠️ " + (data.message || "AI এখন উত্তর দিতে পারছে না। একটু পরে চেষ্টা করুন।")
+  );
+});
+
+// =================================
 // MATCH ENDED
+// =================================
 
 socket.on("match-ended", () => {
   matched = false;
@@ -225,7 +285,9 @@ socket.on("match-ended", () => {
   notice("অন্য ব্যবহারকারী চ্যাট ছেড়ে গেছেন। Next Stranger চাপুন।");
 });
 
+// =================================
 // SEND MESSAGE
+// =================================
 
 $("sendForm").onsubmit = e => {
   e.preventDefault();
@@ -247,14 +309,18 @@ $("sendForm").onsubmit = e => {
   input.value = "";
 };
 
-// RECEIVE MESSAGE
+// =================================
+// RECEIVE HUMAN MESSAGE
+// =================================
 
 socket.on("receive-message", data => {
   setTyping(false);
   addMessage(data.text || "");
 });
 
+// =================================
 // NEXT STRANGER
+// =================================
 
 $("next").onclick = () => {
   matched = false;
@@ -267,7 +333,9 @@ $("next").onclick = () => {
   socket.emit("next-match", profile);
 };
 
+// =================================
 // LEAVE CHAT
+// =================================
 
 $("leave").onclick = () => {
   socket.emit("leave-chat");
@@ -283,7 +351,9 @@ $("leave").onclick = () => {
   $("message").value = "";
 };
 
+// =================================
 // REPORT USER
+// =================================
 
 $("report").onclick = () => {
   if (!matched) {
@@ -299,7 +369,9 @@ $("report").onclick = () => {
   }
 };
 
+// =================================
 // BLOCK USER
+// =================================
 
 $("block").onclick = () => {
   if (!matched) {
@@ -324,7 +396,9 @@ socket.on("report-received", () => {
   console.log("Report received");
 });
 
+// =================================
 // PUBLIC LOBBY
+// =================================
 
 function addLobbyMessage(text, mine = false) {
   const div = document.createElement("div");
@@ -403,7 +477,9 @@ socket.on("lobby-users", data => {
   }
 });
 
+// =================================
 // DARK / WHITE MODE
+// =================================
 
 const themeToggle = $("themeToggle");
 
@@ -428,7 +504,9 @@ themeToggle.onclick = () => {
   setTheme(isLight ? "dark" : "light");
 };
 
+// =================================
 // RANDOM CHAT REACTION
+// =================================
 
 const reactionPicker = $("reactionPicker");
 
